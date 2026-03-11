@@ -1,0 +1,110 @@
+@startuml
+
+' =========================
+' ENUMS
+' =========================
+enum CANBaudrate {
+    BAUD_125K = 125000
+    BAUD_250K = 250000
+    BAUD_500K = 500000
+}
+
+enum CANResult {
+    Success
+    ErrorNotInitialized
+    ErrorBaudrateNotSet
+    ErrorStateSetFailed
+    ErrorInvalidParameter
+    ErrorTransmitFailed
+    ErrorReceiveFailed
+    ErrorHardwareFailure
+    ErrorBusy
+    ErrorTimeout
+}
+
+enum CANState {
+    Passive
+    Active
+}
+
+' =========================
+' STRUCTS
+' =========================
+class CANMessage {
+    +uint32_t id
+    +uint8_t data[8]
+    +uint8_t length
+    +bool isExtended
+}
+
+class ReceiveCallback {
+    <<typedef>>
+}
+
+' =========================
+' ABSTRACT HARDWARE BASE
+' =========================
+abstract class IAbstractCANHardwareBase {
+    #initializeHardware() : bool
+    #setBaudrateHardware(CANBaudrate) : bool
+    #setStateHardware(CANState) : bool
+    #sendMessageHardware(uint8_t*, uint8_t) : bool
+}
+
+' =========================
+' CAN INTERFACE BASE
+' =========================
+abstract class CANInterfaceBase {
+    -bool m_isInitialized
+    -CANState m_state
+    -CANBaudrate m_baudrate
+    -ReceiveCallback m_receiveCallback
+
+    +initialize() : CANResult
+    +setBaudrate(CANBaudrate) : CANResult
+    +setState(CANState) : CANResult
+    +sendMessage(CANMessage) : CANResult
+    +getState() : CANState
+    +registerReceiveCallback(ReceiveCallback)
+    +processReceivedMessages()
+
+    #dispatchReceivedMessage(CANMessage)
+    #handleMessage() : bool
+}
+
+' =========================
+' CONCRETE CAN TYPES
+' =========================
+class CANTypeA
+class CANTypeB {
+    +reset()
+}
+class CANTypeC
+class CANTypeD {
+    +reset() : bool
+}
+class CANTypeE
+
+' =========================
+' INHERITANCE
+' =========================
+IAbstractCANHardwareBase <|-- CANInterfaceBase
+CANInterfaceBase <|-- CANTypeA
+CANInterfaceBase <|-- CANTypeB
+CANInterfaceBase <|-- CANTypeC
+CANInterfaceBase <|-- CANTypeD
+CANInterfaceBase <|-- CANTypeE
+
+' =========================
+' DEPENDENCIES
+' =========================
+CANInterfaceBase --> CANMessage
+CANInterfaceBase --> CANResult
+CANInterfaceBase --> CANState
+CANInterfaceBase --> CANBaudrate
+CANInterfaceBase --> ReceiveCallback
+
+IAbstractCANHardwareBase --> CANBaudrate
+IAbstractCANHardwareBase --> CANState
+
+@enduml
